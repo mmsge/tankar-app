@@ -5,9 +5,9 @@ code alone — especially ones we learned the hard way. Each record explains *wh
 a thing is the way it is, so we (and agents) don't undo it by accident later.
 
 This is the **same practice used across every service on the Hetzner box** (the
-central copy lives in `mmsge/hetzner-server`). Each repo keeps its **own** records,
+central copy lives in `mmsge/naustet-server`). Each repo keeps its **own** records,
 about its **own** code. If a decision is about central ingress / routing / the box
-itself, record it in `hetzner-server`; if it's about this service, record it here.
+itself, record it in `naustet-server`; if it's about this service, record it here.
 
 ## Format
 
@@ -15,6 +15,9 @@ One file per decision: `NNNN-short-slug.md`, numbered in order. Each has:
 
 - **Status** — `Accepted`, `Superseded by NNNN`, or `Deprecated`
 - **Contributors** — who shaped the decision (see attribution rule below)
+- **Topics** *(optional but encouraged)* — comma-separated tags
+  (`caddy, streaming, deploy`) so the record surfaces in the cross-service topic
+  view at `adr.msge.no`, which pools the ADRs of every service on the box.
 - **Context** — what happened / what forced the decision
 - **Decision** — what we do, concretely
 - **Consequences** — trade-offs and what to watch for
@@ -46,4 +49,5 @@ decision or an agent made it without input**:
 
 | # | Title | Status |
 |---|-------|--------|
-| _none yet_ | | |
+| [0001](0001-page-dates-utc-normalisation.md) | Normalise git page dates to UTC before rendering an HTTP-date | Accepted |
+| [0002](0002-gated-robots-and-sitemap.md) | Keep a sitemap and a Sitemap reference on a fully disallowed origin | Accepted |
