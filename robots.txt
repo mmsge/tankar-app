@@ -1,0 +1,14 @@
+# robots.txt for https://tankar.msge.no/
+#
+# Tankar is a private capture tool, not a public site: every URL is gated behind
+# a long-lived bearer token (spec section 9), so the whole origin is disallowed.
+# The Sitemap line stays because the box conventions require robots.txt to
+# reference the sitemap, and because a one-entry sitemap for the origin root
+# discloses nothing that DNS does not already.
+#
+# Both this file and sitemap.xml must keep returning 200 once the app is gated.
+# They are COPY'd into the image and served by their own routes in server.py.
+User-agent: *
+Disallow: /
+
+Sitemap: https://tankar.msge.no/sitemap.xml
