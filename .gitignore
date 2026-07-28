@@ -1,5 +1,7 @@
 .env
-node_modules/
+__pycache__/
+*.pyc
+.venv/
 *.log
 # Regenerated at deploy by scripts/generate-page-dates.sh
 page-dates.json

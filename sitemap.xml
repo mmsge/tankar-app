@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap for tankar. The service is gated (robots.txt disallows the whole
+     origin), so this lists the origin root only and nothing behind the token:
+     no capture endpoint, no list page, no /api/. __LASTMOD__ is stamped at
+     serve time with the site's git-derived modified date
+     (scripts/generate-page-dates.sh). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://tankar.msge.no/</loc>
+    <lastmod>__LASTMOD__</lastmod>
+  </url>
+</urlset>

@@ -1,6 +1,7 @@
-# Skeleton smoke test — deliberately placeholder-proof: it runs `node server.js`
-# directly (no compose, no __PORT__), so it passes both in this template repo and
-# in every service scaffolded from it. Extend it as the real app grows.
+# Smoke test for the FastAPI service. Runs the app directly (no compose, no
+# 172.18.0.1 bridge gateway) so it works on a stock runner, and delegates every
+# assertion to scripts/smoke.sh — the same script `make check` runs locally, so
+# CI and the laptop cannot drift apart.
 name: CI
 
 # push only on the default branch — PRs cover feature branches, so a branch
@@ -20,30 +21,27 @@ jobs:
           # checkout collapses created/modified onto the newest commit.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: 22
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
       - name: Syntax check
-        run: node --check server.js
+        run: python -m compileall -q server.py
 
-      - name: Generate page dates
-        run: |
-          ./scripts/generate-page-dates.sh
-          cat page-dates.json
-          node -e "const d=require('./page-dates.json'); if(!d.created||!d.modified) process.exit(1)"
+      - name: Boot + smoke test (healthz, robots, sitemap, page dates, 304)
+        run: ./scripts/smoke.sh
 
-      - name: Boot + smoke test (healthz, page-dates metadata, 304)
+      - name: Assert page dates are not collapsed onto one commit
+        # Guards the fetch-depth: 0 above. A shallow checkout would make created
+        # and modified identical, silently stamping every page with today.
         run: |
-          node server.js &
-          sleep 2
-          curl -fsS http://127.0.0.1:8080/healthz | grep -qx ok
-          page=$(curl -fsS http://127.0.0.1:8080/)
-          echo "$page" | grep -q 'article:published_time'
-          echo "$page" | grep -q 'article:modified_time'
-          echo "$page" | grep -q '"dateModified"'
-          lm=$(curl -fsSI http://127.0.0.1:8080/ | tr -d '\r' | sed -n 's/^[Ll]ast-[Mm]odified: //p')
-          test -n "$lm"
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H "If-Modified-Since: $lm" http://127.0.0.1:8080/)
-          test "$code" = "304"
-          kill %1
+          python - <<'PY'
+          import json, sys
+          d = json.load(open("page-dates.json"))
+          if d["created"] == d["modified"]:
+              sys.exit("created == modified: history looks shallow, check fetch-depth")
+          print(f"created={d['created']} modified={d['modified']}")
+          PY
